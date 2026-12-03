@@ -216,9 +216,9 @@ The context is created for each test and cleared during fixture teardown to prev
 
 Fixtures are composed using Playwright's `test.extend()`.
 
-- `api.fixture.ts`: Provides API client, operation executor, and API services.
-- `pages.fixture.ts`: Provides UI Page Objects.
-- `hybrid.fixture.ts`: Combines API and UI capabilities for hybrid scenarios.
+- `apps/api-tests/src/fixtures/api.fixture.ts`: Provides API clients, services, and scenario data.
+- `apps/ui-tests/src/fixtures/ui.fixture.ts`: Provides UI Page Objects.
+- `apps/ui-tests/src/fixtures/hybrid.fixture.ts`: Combines API and UI fixtures for UI scenarios that need API setup.
 
 ### 4. Test Isolation
 
@@ -427,6 +427,12 @@ Run UI tests with a visible browser:
 HEADLESS=false pnpm test:ui
 ```
 
+Slow browser actions down for local debugging when needed:
+
+```bash
+HEADLESS=false SLOW_MO=500 pnpm test:ui
+```
+
 Run in headless mode explicitly:
 
 ```bash
@@ -458,6 +464,8 @@ Tests should remain independent and should not rely on execution order or shared
 ---
 
 ## 📊 Test Reports & Artifacts
+
+Local runs log API request and response bodies at `DEBUG` level; fields whose names contain `token` are masked. Set `LOG_LEVEL=INFO` to hide payloads; CI runs use `INFO` by default.
 
 The framework generates separate reports and test artifacts for API and UI test executions.
 
@@ -532,7 +540,7 @@ This keeps reports isolated and prevents stale results from being mixed with a n
 
 1. **Create Page Object:** Add the page class under `shared-libs/ui-lib/src/lib/pages/`.
 2. **Export from library:** Re-export the class from `shared-libs/ui-lib/src/index.ts`.
-3. **Register page fixture:** Add the page to `apps/ui-tests/src/fixtures/pages.fixture.ts`.
+3. **Register page fixture:** Add the page to `apps/ui-tests/src/fixtures/ui.fixture.ts`.
 4. **Write feature:** Add a `.feature` file under `apps/ui-tests/src/features/`.
 5. **Implement steps:** Add corresponding step definitions under `apps/ui-tests/src/steps/`.
 

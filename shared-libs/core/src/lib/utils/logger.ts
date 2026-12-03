@@ -17,7 +17,7 @@ const LOG_LEVEL_EMOJI: Record<LogLevel, string> = {
 
 /**
  * Resolves the minimum log level from the LOG_LEVEL environment variable.
- * Falls back to DEBUG so nothing is hidden by default during local runs.
+ * Falls back to DEBUG for detailed local diagnostics. CI can set LOG_LEVEL=INFO.
  */
 function resolveMinLevel(): LogLevel {
   const env = (process.env["LOG_LEVEL"] ?? "DEBUG").toUpperCase();

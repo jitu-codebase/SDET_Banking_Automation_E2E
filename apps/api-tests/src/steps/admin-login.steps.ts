@@ -1,6 +1,6 @@
 import { createBdd } from "playwright-bdd";
 import { createAdminLoginPayload } from "@api-lib";
-import { test, expect } from "../fixtures/hybrid.fixture";
+import { test, expect } from "../fixtures/api.fixture";
 import { logger } from "@core";
 
 const { When, Then } = createBdd(test);
@@ -10,7 +10,7 @@ When(
   async ({ adminLoginService, testDataContext, scenarioContext }) => {
     const payload = createAdminLoginPayload();
     const loginResponse = await adminLoginService.adminLogin(payload);
-    logger.info(`Login email: ${loginResponse.data.user.email}`, "STEP");
+    logger.info("Admin login response received", "STEP");
     logger.info(`Login role:  ${loginResponse.data.user.role}`, "STEP");
     logger.info(`Token exists: ${Boolean(loginResponse.data.accessToken)}`, "STEP");
     testDataContext.set("adminAccessToken", loginResponse.data.accessToken);

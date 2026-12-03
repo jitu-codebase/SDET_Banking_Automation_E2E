@@ -2,7 +2,7 @@ import { Locator, FrameLocator, Page, expect } from "@playwright/test";
 import { BasePage } from "./base-page";
 import { UploadFileComponents } from "../components/upload-file.components";
 import * as path from "node:path";
-import { formData } from "@core";
+import { formData, logger } from "@core";
 
 export class AutomationPracticePage extends BasePage {
   constructor(page: Page) {
@@ -104,23 +104,29 @@ export class AutomationPracticePage extends BasePage {
   }
 
   async selectRadioButton(radioButton: string): Promise<void> {
-    const radio = this.radioButton(radioButton);
-    await radio.check();
-    await expect(radio).toBeChecked();
+    await this.action(`selectRadioButton(${radioButton})`, async () => {
+      const radio = this.radioButton(radioButton);
+      await radio.check();
+      await expect(radio).toBeChecked();
+    });
   }
 
   async selectCheckBox(checkBox: string): Promise<void> {
-    const box = this.checkBoxes(checkBox.toLowerCase());
-    await box.check();
-    await expect(box).toBeChecked();
+    await this.action(`selectCheckBox(${checkBox})`, async () => {
+      const box = this.checkBoxes(checkBox.toLowerCase());
+      await box.check();
+      await expect(box).toBeChecked();
+    });
   }
 
   async uploadDoc(): Promise<void> {
-    const filePath = path.resolve(process.cwd(), "../../CodingImp.pdf");
-    await new UploadFileComponents(this.page).uploadFile(
-      filePath,
-      this.uploadFileAreaBox,
-    );
+    await this.action("uploadDoc", async () => {
+      const filePath = path.resolve(process.cwd(), "../../CodingImp.pdf");
+      await new UploadFileComponents(this.page).uploadFile(
+        filePath,
+        this.uploadFileAreaBox,
+      );
+    });
   }
 
   async fillApplicationInIframe(fullName: string, role: string): Promise<void> {
@@ -173,7 +179,7 @@ export class AutomationPracticePage extends BasePage {
       ]);
       await newPage.waitForLoadState();
     });
-    console.log("New tab:", await newPage.title(), newPage.url());
+    logger.info(`New tab opened: ${await newPage.title()} | ${newPage.url()}`, this.pageName);
     return newPage;
   }
 
@@ -184,7 +190,7 @@ export class AutomationPracticePage extends BasePage {
         this.popWindowButton.click(),
       ]);
       await popup.waitForLoadState();
-      console.log("Popup:", await popup.title(), popup.url());
+      logger.info(`Popup opened: ${await popup.title()} | ${popup.url()}`, this.pageName);
       await popup.close();
     });
   }
@@ -221,15 +227,17 @@ export class AutomationPracticePage extends BasePage {
   }
 
   async fillFormInNewTab(email: string, password: string): Promise<void> {
-    const parentPage = this.page;
-    const childPage = await this.handleNewTab();
-    await childPage.waitForLoadState();
-    await childPage
-      .getByRole("link", { name: " Automation Lab" })
-      .first()
-      .click();
-    await this.fillFormOn(childPage, email, password);
-    await parentPage.bringToFront();
-    await this.fillFormOn(parentPage, email, password);
+    await this.action("fillFormInNewTab", async () => {
+      const parentPage = this.page;
+      const childPage = await this.handleNewTab();
+      await childPage.waitForLoadState();
+      await childPage
+        .getByRole("link", { name: " Automation Lab" })
+        .first()
+        .click();
+      await this.fillFormOn(childPage, email, password);
+      await parentPage.bringToFront();
+      await this.fillFormOn(parentPage, email, password);
+    });
   }
 }

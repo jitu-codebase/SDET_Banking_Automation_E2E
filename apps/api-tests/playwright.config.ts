@@ -1,13 +1,12 @@
 import { defineConfig } from "@playwright/test";
 import { defineBddConfig } from "playwright-bdd";
-
 import { config, testEnvironment } from "../../config/environment";
 
 const testDir = defineBddConfig({
   features: "src/features/**/*.feature",
   steps: ["src/steps/**/*.ts"],
   outputDir: ".features-gen/api-tests",
-  importTestFrom: "./src/fixtures/hybrid.fixture.ts",
+  importTestFrom: "./src/fixtures/api.fixture.ts",
   disableWarnings: { importTestFrom: true },
 });
 

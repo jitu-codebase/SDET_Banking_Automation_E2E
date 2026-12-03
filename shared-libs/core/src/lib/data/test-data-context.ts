@@ -1,3 +1,6 @@
+import { TestDataContextError } from "../errors/app-errors";
+import { logger } from "../utils/logger";
+
 export class TestDataContext {
   private readonly data = new Map<string, unknown>();
 
@@ -7,13 +10,18 @@ export class TestDataContext {
 
   get<T>(key: string): T {
     if (!this.data.has(key)) {
-      throw new Error(`This key is not present in data Context : ${key}`);
+      const available = Array.from(this.data.keys());
+      logger.error(
+        `Missing key "${key}". Available: [${available.join(", ")}]`,
+        "CTX",
+      );
+      throw new TestDataContextError(key, available);
     }
     return this.data.get(key) as T;
   }
 
-  getAll(): Partial<unknown> {
-    return Object.fromEntries(this.data.entries()) as Partial<unknown>;
+  getAll(): Record<string, unknown> {
+    return Object.fromEntries(this.data.entries());
   }
 
   has(key: string): boolean {

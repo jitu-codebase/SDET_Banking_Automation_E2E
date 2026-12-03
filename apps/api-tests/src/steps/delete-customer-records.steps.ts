@@ -1,4 +1,4 @@
-import { test } from "../../../api-tests/src/fixtures/hybrid.fixture";
+import { test } from "../fixtures/api.fixture";
 import { createBdd } from "playwright-bdd";
 export const { Given, When } = createBdd(test);
 import { HELPER } from "@core";

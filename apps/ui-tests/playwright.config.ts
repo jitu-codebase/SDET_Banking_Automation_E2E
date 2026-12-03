@@ -7,7 +7,7 @@ const testDir = defineBddConfig({
   features: "./src/features/**/*.feature",
   steps: ["./src/steps/**/*.ts", "../api-tests/src/steps/**/*.ts"],
   outputDir: ".feature-gen/ui-tests",
-  importTestFrom: "../api-tests/src/fixtures/hybrid.fixture.ts",
+  importTestFrom: "./src/fixtures/hybrid.fixture.ts",
   disableWarnings: { importTestFrom: true },
 });
 
@@ -25,7 +25,13 @@ if (workers !== undefined && (!Number.isInteger(workers) || workers < 1)) {
   );
 }
 
-const slowMo = process.env.CI ? 0 : 700;
+const slowMo = Number(process.env.SLOW_MO ?? "0");
+
+if (!Number.isFinite(slowMo) || slowMo < 0) {
+  throw new Error(
+    `Invalid SLOW_MO value: "${process.env.SLOW_MO}". SLOW_MO must be a non-negative number.`,
+  );
+}
 
 export default defineConfig({
   testDir,
@@ -74,12 +80,19 @@ export default defineConfig({
 
   projects: [
     {
-      name: "ui-tests",
+      name: "CHROME",
       testDir,
       use: {
         ...devices["Desktop Chrome"],
       },
     },
+    // {
+    //   name: "FIREFOX",
+    //   testDir,
+    //   use: {
+    //     ...devices["Desktop Firefox"],
+    //   },
+    // },
   ],
 });
 

@@ -1,5 +1,4 @@
-const SENSITIVE_KEY_PATTERN =
-  /password|token|authorization|secret|api[-_]?key|^pan(?:card)?$|^aadhaar(?:card)?$/i;
+const SENSITIVE_KEY_PATTERN = /token/i;
 
 export const maskSensitiveData = (value: unknown): unknown => {
   if (Array.isArray(value)) {

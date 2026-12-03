@@ -15,6 +15,8 @@ on:
           - qa
           - stage
           - uat
+  schedule:
+    - cron: "30 20 * * *"
 
 permissions:
   contents: read
@@ -35,6 +37,7 @@ jobs:
     env:
       CI: true
       HEADLESS: true
+      LOG_LEVEL: INFO
 
       TEST_ENV: ${{ github.event_name == 'workflow_dispatch' && inputs.target_environment || 'qa' }}
 
@@ -93,6 +96,7 @@ jobs:
     env:
       CI: true
       HEADLESS: true
+      LOG_LEVEL: INFO
 
       TEST_ENV: ${{ github.event_name == 'workflow_dispatch' && inputs.target_environment || 'qa' }}
 

@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import type { APIResponse } from "@playwright/test";
 
 import {
   ApiClient,
@@ -159,11 +160,22 @@ export class ApiOperationExecutor {
               data: validatedRequest.data,
             };
 
-    // 4. Send HTTP request
-    const response = await this.apiClient.send(method, endpoint, {
-      ...requestOptions,
-      ...requestBodyOptions,
-    });
+    // 4. Send HTTP request and log transport failures with elapsed time.
+    const requestStartedAt = Date.now();
+    let response: APIResponse;
+    try {
+      response = await this.apiClient.send(method, endpoint, {
+        ...requestOptions,
+        ...requestBodyOptions,
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      logger.error(
+        `${method} ${endpoint} failed before response after ${Date.now() - requestStartedAt}ms: ${message}`,
+        "API",
+      );
+      throw error;
+    }
 
     // 5. Read response body
     let responseBody: unknown;
@@ -183,6 +195,13 @@ export class ApiOperationExecutor {
 
     logger.section("API RESPONSE", "API");
     logger.info(`HTTP Status: ${response.status()}`, "API");
+    logger.info(`Duration: ${Date.now() - requestStartedAt}ms`, "API");
+    const responseHeaders = response.headers();
+    const requestId =
+      responseHeaders["x-request-id"] ??
+      responseHeaders["x-correlation-id"] ??
+      responseHeaders["x-vercel-id"];
+    if (requestId) logger.info(`Request ID: ${requestId}`, "API");
     logPayload("Response Body", responseBody);
     logger.info("=".repeat(40), "API");
 

@@ -1,5 +1,5 @@
 import { createBdd } from "playwright-bdd";
-import { test, expect } from "../fixtures/hybrid.fixture";
+import { test, expect } from "../fixtures/api.fixture";
 import type { getAllCustomerResponse } from "@api-lib";
 import { logger } from "@core";
 
