@@ -1,9 +1,11 @@
-import { DeclarationServiceRequest } from "@api-lib";
+import type { DeclarationServiceRequest } from "@api-lib";
 
 export const createDeclarationPayload = (
   declarationAccepted: boolean,
+  overrides: Partial<DeclarationServiceRequest> = {},
 ): DeclarationServiceRequest => {
   return {
-    declarationAccepted: declarationAccepted,
+    declarationAccepted,
+    ...overrides,
   };
 };

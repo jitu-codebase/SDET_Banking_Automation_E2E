@@ -1,4 +1,3 @@
-import { faker } from "@faker-js/faker";
 import type { OnboardingPersonalRequest } from "../schemas/onboarding-personal.schema";
 import { DynamicDataHelper } from "@core";
 

@@ -1,12 +1,12 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
-
 import { DynamicDataHelper } from "@core";
-
 import type { IdentityDetailsServiceRequest } from "../schemas/onboarding-identity.schema";
 
 export const createOnboardingIdentityPayload =
-  async (): Promise<IdentityDetailsServiceRequest> => {
+  async (
+    overrides: Partial<IdentityDetailsServiceRequest> = {},
+  ): Promise<IdentityDetailsServiceRequest> => {
     const fileBuffer = await readFile(
       resolve(process.cwd(), "../../CodingImp.pdf"),
     );
@@ -20,5 +20,6 @@ export const createOnboardingIdentityPayload =
         mimeType: "application/pdf",
         buffer: fileBuffer,
       },
+      ...overrides,
     };
   };
