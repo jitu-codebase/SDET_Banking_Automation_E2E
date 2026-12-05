@@ -46,48 +46,65 @@ When(
   },
 );
 
-When("user submits personal details", async ({ apiOperationExecutor, onboardingScenarioData }) => {
-  const accessToken = onboardingScenarioData.accessToken;
-  if (!accessToken) throw new Error("Admin access token is missing");
+When(
+  "user submits personal details",
+  async ({ apiOperationExecutor, onboardingScenarioData }) => {
+    const accessToken = onboardingScenarioData.accessToken;
+    if (!accessToken) throw new Error("Admin access token is missing");
 
-  const personalDetails = createPersonalDetailsPayload();
-  await new OnboardingPersonalService(apiOperationExecutor).savePersonalDetails(
-    personalDetails,
-    accessToken,
-  );
-  onboardingScenarioData.firstName = personalDetails.firstName;
-  onboardingScenarioData.lastName = personalDetails.lastName;
-});
+    const personalDetails = createPersonalDetailsPayload();
+    await new OnboardingPersonalService(
+      apiOperationExecutor,
+    ).savePersonalDetails(personalDetails, accessToken);
+    onboardingScenarioData.firstName = personalDetails.firstName;
+    onboardingScenarioData.lastName = personalDetails.lastName;
+  },
+);
 
-When("user submits contact details", async ({ apiOperationExecutor, onboardingScenarioData }) => {
-  const { accessToken, email } = onboardingScenarioData;
-  if (!accessToken || !email) throw new Error("Registration data is missing");
+When(
+  "user submits contact details",
+  async ({ apiOperationExecutor, onboardingScenarioData }) => {
+    const { accessToken, email } = onboardingScenarioData;
+    if (!accessToken || !email) throw new Error("Registration data is missing");
 
-  await new OnboardingContactDetailsService(apiOperationExecutor).sendContactDetail(
-    createOnboardingContactDetailsPayload(email),
-    accessToken,
-  );
-});
+    await new OnboardingContactDetailsService(
+      apiOperationExecutor,
+    ).sendContactDetail(
+      createOnboardingContactDetailsPayload(email),
+      accessToken,
+    );
+  },
+);
 
-When("user submits current account details", async ({ apiOperationExecutor, onboardingScenarioData }) => {
-  const accessToken = onboardingScenarioData.accessToken;
-  if (!accessToken) throw new Error("Admin access token is missing");
+When(
+  "user submits current account details",
+  async ({ apiOperationExecutor, onboardingScenarioData }) => {
+    const accessToken = onboardingScenarioData.accessToken;
+    if (!accessToken) throw new Error("Admin access token is missing");
 
-  await new OnboardingAccountDetailsService(apiOperationExecutor).sendAccountDetails(
-    createOnboardingAccountDetailsPayload("current"),
-    accessToken,
-  );
-});
+    await new OnboardingAccountDetailsService(
+      apiOperationExecutor,
+    ).sendAccountDetails(
+      createOnboardingAccountDetailsPayload("current"),
+      accessToken,
+    );
+  },
+);
 
-When("user submits identity details", async ({ apiOperationExecutor, onboardingScenarioData }) => {
-  const accessToken = onboardingScenarioData.accessToken;
-  if (!accessToken) throw new Error("Admin access token is missing");
+When(
+  "user submits identity details",
+  async ({ apiOperationExecutor, onboardingScenarioData }) => {
+    const accessToken = onboardingScenarioData.accessToken;
+    if (!accessToken) throw new Error("Admin access token is missing");
 
-  await new OnboardingIdentityService(apiOperationExecutor).executeOnboardingIdentityDetails(
-    await createOnboardingIdentityPayload(),
-    accessToken,
-  );
-});
+    await new OnboardingIdentityService(
+      apiOperationExecutor,
+    ).executeOnboardingIdentityDetails(
+      await createOnboardingIdentityPayload(),
+      accessToken,
+    );
+  },
+);
 
 When(
   "user submits source of income as {string}",
@@ -100,26 +117,31 @@ When(
   },
 );
 
-When("user accepts the declaration", async ({ apiOperationExecutor, onboardingScenarioData }) => {
-  const accessToken = onboardingScenarioData.accessToken;
-  if (!accessToken) throw new Error("Admin access token is missing");
+When(
+  "user accepts the declaration",
+  async ({ apiOperationExecutor, onboardingScenarioData }) => {
+    const accessToken = onboardingScenarioData.accessToken;
+    if (!accessToken) throw new Error("Admin access token is missing");
 
-  await new DeclarationService(apiOperationExecutor).submitDeclarationDetails(
-    createDeclarationPayload(true),
-    accessToken,
-  );
-});
+    await new DeclarationService(apiOperationExecutor).submitDeclarationDetails(
+      createDeclarationPayload(true),
+      accessToken,
+    );
+  },
+);
 
 Then(
   "the onboarding details should be persisted in the database",
   async ({ onboardingDataRepository, onboardingScenarioData }) => {
     const { email, firstName, lastName } = onboardingScenarioData;
     if (!email || !firstName || !lastName) {
-      throw new Error("Expected onboarding values are missing from the scenario context");
+      throw new Error(
+        "Expected onboarding values are missing from the scenario context",
+      );
     }
 
     const record = await onboardingDataRepository.findByEmail(email);
-
+    console.log("Record: ", record);
     expect(
       record,
       "No onboarding database row was found for this scenario",
