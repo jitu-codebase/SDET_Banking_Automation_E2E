@@ -82,3 +82,5 @@ libpeerconnection.log
 # ==========================================
 .claude/worktrees/
 .claude/settings.local.json
+
+.auth/

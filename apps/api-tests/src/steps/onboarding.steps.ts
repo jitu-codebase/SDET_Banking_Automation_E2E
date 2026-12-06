@@ -11,6 +11,7 @@ import {
 import { createPersonalDetailsPayload } from "@api-lib";
 import { test, expect } from "../fixtures/api.fixture";
 import { DynamicDataHelper, HELPER } from "@core";
+import { onboardCustomer } from "@api-lib";
 
 const { When, Then } = createBdd(test);
 
@@ -175,5 +176,53 @@ Then(
       testDataContext.get("accountNumber"),
       true,
     );
+  },
+);
+
+When(
+  "user completes onboarding using reusable workflow",
+  async ({
+    testDataContext,
+    registerUserService,
+    onboardingPersonalService,
+    onboardingContactDetailsService,
+    onboardingAccountDetailsService,
+    onboardingIdentityService,
+    financialOnboardingDetailService,
+    declarationService,
+  }) => {
+    const email = DynamicDataHelper.generateRandomEmailId();
+
+    const adminAccessToken = testDataContext.get<string>("adminAccessToken");
+
+    const result = await onboardCustomer(
+      {
+        registerUserService,
+        onboardingPersonalService,
+        onboardingContactDetailsService,
+        onboardingAccountDetailsService,
+        onboardingIdentityService,
+        financialOnboardingDetailService,
+        declarationService,
+      },
+      {
+        adminAccessToken,
+        email,
+        accountType: "savings",
+        sourceOfIncome: "Salaried",
+        declarationAccepted: true,
+      },
+    );
+
+    testDataContext.set("emailId", result.email);
+    testDataContext.set("firstName", result.firstName);
+    testDataContext.set("lastName", result.lastName);
+    testDataContext.set(
+      "registrationCustomerId",
+      result.registrationCustomerId,
+    );
+    testDataContext.set("customerID", result.customerId);
+    testDataContext.set("accountNumber", result.accountNumber);
+    testDataContext.set("ifscCode", result.ifscCode);
   },
 );

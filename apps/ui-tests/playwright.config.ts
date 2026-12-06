@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 import { defineBddConfig } from "playwright-bdd";
-
 import { config, testEnvironment } from "../../config/environment";
+import { resolve } from "node:path";
 
 const testDir = defineBddConfig({
   features: "./src/features/**/*.feature",
@@ -80,7 +80,7 @@ export default defineConfig({
 
   projects: [
     {
-      name: "CHROME",
+      name: "CHROME_UI",
       testDir,
       use: {
         ...devices["Desktop Chrome"],
@@ -93,6 +93,23 @@ export default defineConfig({
     //     ...devices["Desktop Firefox"],
     //   },
     // },
+    {
+      name: "setup",
+      testDir: "./src/auth",
+      testMatch: /auth\.setup\.ts/,
+      use: {
+        ...devices["Desktop Chrome"],
+      },
+    },
+    {
+      name: "CHROME",
+      testDir,
+      dependencies: ["setup"],
+      use: {
+        ...devices["Desktop Chrome"],
+        storageState: resolve(__dirname, ".auth/automation-user.json"),
+      },
+    },
   ],
 });
 

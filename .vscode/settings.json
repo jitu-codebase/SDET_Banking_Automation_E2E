@@ -1,0 +1,8 @@
+{
+  "cucumber.features": [
+    "apps/*/src/features/**/*.feature"
+  ],
+  "cucumber.glue": [
+    "apps/*/src/steps/**/*.ts"
+  ]
+}
