@@ -1,9 +1,3 @@
-/**
- * Custom error types for UI test automation.
- * All errors preserve the original cause chain via the ES2022 `{ cause }` option.
- */
-
-/** Base error for any UI page-object action failure. */
 export class UIActionError extends Error {
   public readonly actionName: string;
   public readonly pageName: string;

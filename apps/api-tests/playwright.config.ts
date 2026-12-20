@@ -26,7 +26,6 @@ if (workers !== undefined && (!Number.isInteger(workers) || workers < 1)) {
 
 export default defineConfig({
   testDir,
-
   fullyParallel: true,
 
   workers,

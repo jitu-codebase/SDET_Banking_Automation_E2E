@@ -8,7 +8,7 @@
     "test": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "pnpm exec bddgen && pnpm exec playwright test",
+        "command": "pnpm exec bddgen && node ../../scripts/run-playwright.mjs",
         "cwd": "apps/db-tests"
       }
     },

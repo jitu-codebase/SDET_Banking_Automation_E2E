@@ -13,7 +13,7 @@ export class OnboardingContactDetailsService {
 
   async sendContactDetail(
     payload: OnboardingContactDetailRequest,
-    accessToken: string,
+    accessToken?: string,
   ) {
     const result = await this.apiExecutor.execute({
       method: "POST",
@@ -22,11 +22,15 @@ export class OnboardingContactDetailsService {
       requestSchema: onboardingContactDetailRequestSchema,
       successSchema: onboardingContactDetailResponseSchema,
       errorSchema: onboardingContactDetailErrorSchema,
-      requestOptions: {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-      },
+      ...(accessToken
+        ? {
+            requestOptions: {
+              headers: {
+                Authorization: `Bearer ${accessToken}`,
+              },
+            },
+          }
+        : {}),
     });
 
     if (!result.ok) {

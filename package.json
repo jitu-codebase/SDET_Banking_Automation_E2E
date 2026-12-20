@@ -15,7 +15,8 @@
     "report:api": "pnpm exec playwright show-report apps/api-tests/playwright-report",
     "report:ui": "pnpm exec playwright show-report apps/ui-tests/playwright-report",
     "git:push": "node scripts/git-push.mjs",
-    "test:auth": "nx run ui-tests:test --args='--project=CHROME'"
+    "test:auth": "nx run ui-tests:test --args='--project=CHROME'",
+    "diagnose:api": "pnpm exec playwright test --list"
   },
   "private": true,
   "devDependencies": {

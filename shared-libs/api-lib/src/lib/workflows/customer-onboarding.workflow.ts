@@ -14,7 +14,6 @@ import { FinancialOnboardingDetailService } from "../services/onboarding-financi
 import { DeclarationService } from "../services/onboarding-declaration-details.service";
 
 export type CustomerOnboardingInput = {
-  adminAccessToken: string;
   email: string;
   accountType: Parameters<typeof createOnboardingAccountDetailsPayload>[0];
   sourceOfIncome: string;
@@ -41,22 +40,17 @@ export type CustomerOnboardingResult = {
   ifscCode: string;
 };
 
-export async function onboardCustomer(services: CustomerOnboardingServices,input: CustomerOnboardingInput): Promise<CustomerOnboardingResult> {
-  const {
-    adminAccessToken,
-    email,
-    accountType,
-    sourceOfIncome,
-    declarationAccepted,
-  } = input;
+export async function onboardCustomer(
+  services: CustomerOnboardingServices,
+  input: CustomerOnboardingInput,
+): Promise<CustomerOnboardingResult> {
+  const { email, accountType, sourceOfIncome, declarationAccepted } = input;
 
-  // Step 1: Register customer
+  // Step 1: Register customer (sets customer session cookie on the API context)
   const registrationPayload = createRegisterCustomerPayload(email);
 
-  const registrationResponse = await services.registerUserService.registerUser(
-    registrationPayload,
-    adminAccessToken,
-  );
+  const registrationResponse =
+    await services.registerUserService.registerUser(registrationPayload);
 
   if (!registrationResponse?.success) {
     throw new Error("Customer registration failed");
@@ -70,7 +64,6 @@ export async function onboardCustomer(services: CustomerOnboardingServices,input
   const personalResponse =
     await services.onboardingPersonalService.savePersonalDetails(
       personalPayload,
-      adminAccessToken,
     );
 
   if (!personalResponse?.success || personalResponse.data.step !== 1) {
@@ -83,7 +76,6 @@ export async function onboardCustomer(services: CustomerOnboardingServices,input
   const contactResponse =
     await services.onboardingContactDetailsService.sendContactDetail(
       contactPayload,
-      adminAccessToken,
     );
 
   if (!contactResponse?.success || contactResponse.data.step !== 2) {
@@ -96,7 +88,6 @@ export async function onboardCustomer(services: CustomerOnboardingServices,input
   const accountResponse =
     await services.onboardingAccountDetailsService.sendAccountDetails(
       accountPayload,
-      adminAccessToken,
     );
 
   if (!accountResponse?.success || accountResponse.data.step !== 3) {
@@ -109,7 +100,6 @@ export async function onboardCustomer(services: CustomerOnboardingServices,input
   const identityResponse =
     await services.onboardingIdentityService.executeOnboardingIdentityDetails(
       identityPayload,
-      adminAccessToken,
     );
 
   if (!identityResponse?.success || identityResponse.data.step !== 4) {
@@ -135,7 +125,6 @@ export async function onboardCustomer(services: CustomerOnboardingServices,input
   const declarationResponse =
     await services.declarationService.submitDeclarationDetails(
       declarationPayload,
-      adminAccessToken,
     );
 
   if (!declarationResponse?.success) {
@@ -150,6 +139,12 @@ export async function onboardCustomer(services: CustomerOnboardingServices,input
     !declarationData.ifscCode
   ) {
     throw new Error("Customer declaration response is missing account details");
+  }
+
+  if (declarationData.customerId !== registrationCustomerId) {
+    throw new Error(
+      `Customer declaration completed for customerId=${declarationData.customerId}, expected ${registrationCustomerId}`,
+    );
   }
 
   return {

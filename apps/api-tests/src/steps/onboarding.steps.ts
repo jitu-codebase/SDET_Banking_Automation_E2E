@@ -18,12 +18,9 @@ const { When, Then } = createBdd(test);
 When(
   "user submits personal details",
   async ({ onboardingPersonalService, testDataContext }) => {
-    const accessToken = testDataContext.get<string>("adminAccessToken");
     const payload = createPersonalDetailsPayload();
-    const response = await onboardingPersonalService.savePersonalDetails(
-      payload,
-      accessToken,
-    );
+    const response =
+      await onboardingPersonalService.savePersonalDetails(payload);
     testDataContext.set("firstName", payload.firstName);
     testDataContext.set("lastName", payload.lastName);
     const result = response;
@@ -38,13 +35,11 @@ When(
 When(
   "user do the registration",
   async ({ registerUserService, testDataContext }) => {
-    const accessToken = testDataContext.get<string>("adminAccessToken");
     const emailId = DynamicDataHelper.generateRandomEmailId();
     testDataContext.set<string>("emailId", emailId);
     const registerCustomerPayload = createRegisterCustomerPayload(emailId);
     const response = await registerUserService.registerUser(
       registerCustomerPayload,
-      accessToken,
     );
     const result = response;
     expect(result).toBeDefined();
@@ -56,13 +51,11 @@ When(
 When(
   "user submits contact details",
   async ({ onboardingContactDetailsService, testDataContext }) => {
-    const accessToken = testDataContext.get<string>("adminAccessToken");
     const emailId = testDataContext.get<string>("emailId");
     const contactDetailsPayload =
       createOnboardingContactDetailsPayload(emailId);
     const response = await onboardingContactDetailsService.sendContactDetail(
       contactDetailsPayload,
-      accessToken,
     );
     const result = response;
     expect(result).toBeDefined();
@@ -74,16 +67,14 @@ When(
 When(
   "user submits account details for accountType {string}",
   async (
-    { onboardingAccountDetailsService, testDataContext },
+    { onboardingAccountDetailsService },
     accountType: string,
   ) => {
-    const accessToken = testDataContext.get<string>("adminAccessToken");
     const accountDetailsPayload = createOnboardingAccountDetailsPayload(
       accountType as AccountType,
     );
     const response = await onboardingAccountDetailsService.sendAccountDetails(
       accountDetailsPayload,
-      accessToken,
     );
     const result = response;
     expect(result).toBeDefined();
@@ -94,13 +85,11 @@ When(
 
 When(
   "user submits identity details",
-  async ({ onboardingIdentityService, testDataContext }) => {
-    const accessToken = testDataContext.get<string>("adminAccessToken");
+  async ({ onboardingIdentityService }) => {
     const identityDetailsPayload = await createOnboardingIdentityPayload();
     const response =
       await onboardingIdentityService.executeOnboardingIdentityDetails(
         identityDetailsPayload,
-        accessToken,
       );
     const result = response;
     expect(result).toBeDefined();
@@ -137,12 +126,10 @@ When(
     ).toContain(declarationAccepted);
 
     const isAccepted = declarationAccepted === "accept";
-    const accessToken = testDataContext.get<string>("adminAccessToken");
 
     const declarationDetailsPayload = createDeclarationPayload(isAccepted);
     const response = await declarationService.submitDeclarationDetails(
       declarationDetailsPayload,
-      accessToken,
     );
 
     expect(
@@ -161,6 +148,14 @@ When(
       ifscCode: expect.any(String),
     });
 
+    const registrationCustomerId = testDataContext.get<string>(
+      "registrationCustomerId",
+    );
+    expect(
+      response!.data.customerId,
+      "Declaration response returned a different customerId than the registered user",
+    ).toBe(registrationCustomerId);
+
     testDataContext.set("customerID", response!.data.customerId);
     testDataContext.set("accountNumber", response!.data.accountNumber);
     testDataContext.set("ifscCode", response!.data.ifscCode);
@@ -170,9 +165,15 @@ When(
 Then(
   "verify account is available in the customer account list",
   async ({ testDataContext }) => {
+    const customerId = testDataContext.get<string>("customerID");
+    const registrationCustomerId = testDataContext.get<string>(
+      "registrationCustomerId",
+    );
+    expect(customerId).toBe(registrationCustomerId);
+
     HELPER.verifyCustomerDetailsAfterOnboarding(
       testDataContext.get("Customer_Account_List"),
-      testDataContext.get("customerID"),
+      customerId,
       testDataContext.get("accountNumber"),
       true,
     );
@@ -193,8 +194,6 @@ When(
   }) => {
     const email = DynamicDataHelper.generateRandomEmailId();
 
-    const adminAccessToken = testDataContext.get<string>("adminAccessToken");
-
     const result = await onboardCustomer(
       {
         registerUserService,
@@ -206,7 +205,6 @@ When(
         declarationService,
       },
       {
-        adminAccessToken,
         email,
         accountType: "savings",
         sourceOfIncome: "Salaried",

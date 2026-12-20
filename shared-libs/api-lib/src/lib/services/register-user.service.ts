@@ -13,7 +13,7 @@ export class RegisterUserService {
 
   async registerUser(
     payload: RegisterCustomerServiceRequest,
-    accessToken: string,
+    accessToken?: string,
   ) {
     const result = await this.apiExecutor.execute({
       method: "POST",
@@ -22,11 +22,15 @@ export class RegisterUserService {
       requestSchema: RegisterCustomerServiceRequestSchema,
       successSchema: RegisterCustomerServiceResponseSchema,
       errorSchema: onboardingRegisterUserErrorSchema,
-      requestOptions: {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-      },
+      ...(accessToken
+        ? {
+            requestOptions: {
+              headers: {
+                Authorization: `Bearer ${accessToken}`,
+              },
+            },
+          }
+        : {}),
     });
 
     if (!result.ok) {

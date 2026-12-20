@@ -2,15 +2,7 @@ import { Page } from "@playwright/test";
 import { logger } from "@core";
 import { NavigationError, UIActionError } from "../errors/ui-errors";
 
-/**
- * Abstract base for every Page Object.
- *
- * `action(name, fn)` wraps interactions with:
- *   - A single compact log line on success: `PageName ▸ actionName (Xms)`
- *   - On failure: error log + re-throw as UIActionError
- *
- * No entry log, no exit log — just one line per action. Clean.
- */
+
 export abstract class BasePage {
   protected readonly pageName: string;
 

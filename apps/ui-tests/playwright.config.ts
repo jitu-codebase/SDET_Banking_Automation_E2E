@@ -60,7 +60,7 @@ export default defineConfig({
       },
     ],
   ],
-
+  
   use: {
     baseURL: config.BASE_URL,
     headless: process.env.HEADLESS !== "false",

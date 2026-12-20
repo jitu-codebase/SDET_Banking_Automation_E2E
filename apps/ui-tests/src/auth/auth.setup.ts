@@ -26,8 +26,6 @@ test("authenticate automation lab customer", async ({
   financialOnboardingDetailService,
   declarationService,
 }) => {
-  test.setTimeout(120_000);
-
   // 1. Admin API login
   const adminLoginResponse = await adminLoginService.adminLogin(
     createAdminLoginPayload(),
@@ -55,7 +53,6 @@ test("authenticate automation lab customer", async ({
       declarationService,
     },
     {
-      adminAccessToken,
       email,
       accountType: "savings",
       sourceOfIncome: "Salaried",

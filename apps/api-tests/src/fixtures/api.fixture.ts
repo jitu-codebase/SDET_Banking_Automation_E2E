@@ -129,6 +129,7 @@ export const test = base.extend<ApiFixtures>({
   deleteCustomerRecordService: async ({ adminApiOperationExecutor }, use) => {
     await use(new DeleteCustomerRecordService(adminApiOperationExecutor));
   },
+  
 });
 
 export { expect };
