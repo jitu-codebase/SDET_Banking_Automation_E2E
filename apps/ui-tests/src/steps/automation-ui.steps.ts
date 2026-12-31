@@ -28,8 +28,11 @@ When(
 
 Then("I land on {string} page", async ({ page }, page_name: string) => {
   const baseURL = config.BASE_URL;
-  const expected_Page_URL = `${baseURL}${page_name.toLowerCase()}`;
-  await expect(page).toHaveURL(expected_Page_URL);
+  const expectedURL = new URL(
+    `/${page_name.toLowerCase()}`,
+    config.BASE_URL,
+  ).toString();
+  await expect(page).toHaveURL(expectedURL);
 });
 
 Then(

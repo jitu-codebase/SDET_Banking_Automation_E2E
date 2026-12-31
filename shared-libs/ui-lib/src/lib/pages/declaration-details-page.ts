@@ -12,7 +12,7 @@ export class DeclarationDetailPage extends BasePage {
     });
   }
   get submitApplicationButton(): Locator {
-    return this.page.getByRole("button", { name: "Submit & Open Account 🎉" });
+    return this.page.getByRole("button", { name: "Submit & Open Account" });
   }
 
   async acceptDeclaration(): Promise<void> {

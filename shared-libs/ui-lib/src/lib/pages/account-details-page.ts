@@ -21,7 +21,7 @@ export class AccountDetailPage extends BasePage {
     return this.page.getByRole("combobox", { name: "Account Type" });
   }
   get nextButton(): Locator {
-    return this.page.getByRole("button", { name: "Next: Identity →" });
+    return this.page.getByRole("button", { name: "Next: Identity" });
   }
 
   async createAccountSetup(
