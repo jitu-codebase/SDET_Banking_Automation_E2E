@@ -20,6 +20,8 @@ const configSchema = z.object({
   BASE_URL: z.url(),
   DEMO_EMAIL: z.email(),
   DEMO_PASSWORD: z.string().min(1),
+  // Only the tagged database verification scenarios require this value.
+  DATABASE_URL: z.string().optional(),
 });
 
 // Local execution loads environment variables from the selected file.

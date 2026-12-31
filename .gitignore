@@ -36,6 +36,7 @@ reports/
 # Playwright-BDD generated feature specs
 apps/api-tests/.features-gen/
 apps/ui-tests/.feature-gen/
+apps/db-tests/.features-gen/
 
 # ==========================================
 # IDEs and editors
@@ -81,3 +82,5 @@ libpeerconnection.log
 # ==========================================
 .claude/worktrees/
 .claude/settings.local.json
+
+.auth/

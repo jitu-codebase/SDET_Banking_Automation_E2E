@@ -18,7 +18,7 @@ export class IdentityDetailPage extends BasePage {
     return this.page.getByText("Click to upload Aadhaar", { exact: true });
   }
   get nextBtn(): Locator {
-    return this.page.getByRole("button", { name: "Next: Financial →" });
+    return this.page.getByRole("button", { name: "Next: Financial" });
   }
 
   async enterIdentityDetails(

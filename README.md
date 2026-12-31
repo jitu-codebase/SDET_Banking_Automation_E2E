@@ -83,11 +83,16 @@ The repository follows a modular architecture using an Nx Monorepo.
                          └────────────────────┘
 ```
 
+The dedicated `apps/db-tests` application drives onboarding through the API and
+uses a read-only PostgreSQL repository to verify persisted data. The regular
+API and UI suites do not require database credentials.
+
 ### Architectural responsibilities
 
 | Layer                 | Responsibility                                        |
 | --------------------- | ----------------------------------------------------- |
 | `apps/api-tests`      | API BDD scenarios, steps, and fixtures                |
+| `apps/db-tests`       | API-to-PostgreSQL persistence checks                  |
 | `apps/ui-tests`       | UI BDD scenarios, steps, and page fixtures            |
 | `shared-libs/api-lib` | Reusable API client, schemas, factories, and services |
 | `shared-libs/ui-lib`  | Page Object Model and reusable UI interactions        |
@@ -100,6 +105,7 @@ The repository follows a modular architecture using an Nx Monorepo.
 
 - **BDD with Gherkin:** Human-readable scenarios using `.feature` files, generated through `playwright-bdd`.
 - **Hybrid Testing:** UI scenarios can reuse API steps for setup and backend operations.
+- **Database Persistence Testing:** A separate `apps/db-tests` application verifies API-created onboarding data in PostgreSQL.
 - **Contract-Safe API Automation:** Request and response validation using Zod schemas.
 - **Page Object Model:** Encapsulated UI interactions using Playwright locators.
 - **Dynamic Test Data:** Synthetic test data using `@faker-js/faker` and UUID-based unique email generation.
@@ -122,6 +128,16 @@ The repository follows a modular architecture using an Nx Monorepo.
 │   │   │   ├── features/              # API Gherkin scenarios
 │   │   │   ├── fixtures/              # API and hybrid fixtures
 │   │   │   └── steps/                 # API step definitions
+│   │   ├── playwright.config.ts
+│   │   ├── project.json
+│   │   └── tsconfig.json
+│   │
+│   ├── db-tests/
+│   │   ├── src/
+│   │   │   ├── features/              # Database verification scenarios
+│   │   │   ├── fixtures/              # API and PostgreSQL fixtures
+│   │   │   ├── repositories/           # Read-only DB queries
+│   │   │   └── steps/                 # BDD step definitions
 │   │   ├── playwright.config.ts
 │   │   ├── project.json
 │   │   └── tsconfig.json
@@ -306,7 +322,14 @@ By default, the framework uses the QA environment.
 DEMO_EMAIL=your-test-email@example.com
 DEMO_PASSWORD=your-test-password
 BASE_URL=https://your-banking-application-url/
+# Only required for `pnpm test:db`
+DATABASE_URL=postgresql://user:password@host/database?sslmode=require
 ```
+
+Copy the full Neon connection string, including the database role and password.
+The DB fixture enforces TLS certificate and hostname verification. If a
+credential contains URL-reserved characters, use the URL-encoded value supplied
+by Neon. Keep this value local; do not commit it.
 
 Use the appropriate environment file and actual application credentials for your setup.
 
@@ -346,6 +369,17 @@ Run a specific tag:
 ```bash
 pnpm exec nx run api-tests:test --grep="@apiOnboarding"
 ```
+
+Run the database persistence suite (requires `DATABASE_URL` in the selected
+local environment file, or an injected CI secret):
+
+```bash
+pnpm test:db
+```
+
+These scenarios create data through the normal application API and use a
+parameterized, read-only query to verify the saved onboarding record. They run
+as a separate Nx app, so the API/UI commands do not need database credentials.
 
 ### UI Tests
 

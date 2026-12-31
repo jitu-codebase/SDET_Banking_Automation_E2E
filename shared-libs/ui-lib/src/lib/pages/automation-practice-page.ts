@@ -97,9 +97,7 @@ export class AutomationPracticePage extends BasePage {
 
   async verifySelectedFruit(actualFruit: string): Promise<void> {
     await this.action("verifySelectedFruit", async () => {
-      expect(await this.fruitSelected.textContent()).toContain(
-        actualFruit.toLowerCase(),
-      );
+      await expect(this.fruitSelected).toContainText(actualFruit.toLowerCase())
     });
   }
 

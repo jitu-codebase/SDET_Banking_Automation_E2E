@@ -13,7 +13,7 @@ export class OnboardingAccountDetailsService {
 
   async sendAccountDetails(
     payload: OnboardingAccountDetailsRequest,
-    accessToken: string,
+    accessToken?: string,
   ) {
     const result = await this.apiExecutor.execute({
       method: "POST",
@@ -22,11 +22,15 @@ export class OnboardingAccountDetailsService {
       requestSchema: onboardingAccountDetailsRequestSchema,
       successSchema: onboardingAccountDetailsResponseSchema,
       errorSchema: onboardingAccountDetailsErrorSchema,
-      requestOptions: {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-      },
+      ...(accessToken
+        ? {
+            requestOptions: {
+              headers: {
+                Authorization: `Bearer ${accessToken}`,
+              },
+            },
+          }
+        : {}),
     });
 
     if (!result.ok) {

@@ -13,7 +13,7 @@ export class RegisterPage extends BasePage {
     });
   }
   get continueToOnboardingButton(): Locator {
-    return this.page.getByRole("button", { name: "Continue to Onboarding →" });
+    return this.page.getByRole("button", { name: "Continue to Onboarding" });
   }
 
   async enterEmailAddress(emailId: string): Promise<void> {

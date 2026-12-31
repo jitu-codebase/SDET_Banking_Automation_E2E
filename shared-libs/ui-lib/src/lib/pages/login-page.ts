@@ -25,6 +25,7 @@ export class LoginPage extends BasePage {
       await this.email_id_text_box.fill(email);
       await this.password_text_box.fill(password);
       await this.sign_in_button.click();
+      await expect(this.page).toHaveURL(/\/dashboard\/?$/);
     });
   }
 }

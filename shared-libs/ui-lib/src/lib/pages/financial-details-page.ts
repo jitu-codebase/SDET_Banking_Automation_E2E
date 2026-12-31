@@ -11,7 +11,7 @@ export class FinancialDetailPage extends BasePage {
   }
 
   get nextBtn(): Locator {
-    return this.page.getByRole("button", { name: "Next: Declaration →" });
+    return this.page.getByRole("button", { name: "Next: Declaration" });
   }
 
   async selectSourceOfIncome(sourceOfIncome: string): Promise<void> {

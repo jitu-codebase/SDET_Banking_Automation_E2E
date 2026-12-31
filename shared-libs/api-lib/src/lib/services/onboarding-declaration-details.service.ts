@@ -12,7 +12,7 @@ export class DeclarationService {
   constructor(private readonly apiExecutor: ApiOperationExecutor) {}
   async submitDeclarationDetails(
     payload: DeclarationServiceRequest,
-    accessToken: string,
+    accessToken?: string,
   ) {
     const result = await this.apiExecutor.execute({
       method: "POST",
@@ -21,11 +21,15 @@ export class DeclarationService {
       requestSchema: DeclarationServiceRequestSchema,
       successSchema: DeclarationServiceResponseSchema,
       errorSchema: DeclarationServiceErrorSchema,
-      requestOptions: {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-      },
+      ...(accessToken
+        ? {
+            requestOptions: {
+              headers: {
+                Authorization: `Bearer ${accessToken}`,
+              },
+            },
+          }
+        : {}),
     });
     if (!result.ok) {
       throw new Error(

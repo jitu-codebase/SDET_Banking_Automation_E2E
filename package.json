@@ -4,14 +4,19 @@
   "license": "MIT",
   "scripts": {
     "clean:api": "rimraf apps/api-tests/test-results apps/api-tests/playwright-report apps/api-tests/reports",
+    "clean:db": "rimraf apps/db-tests/test-results apps/db-tests/playwright-report apps/db-tests/reports",
     "clean:ui": "rimraf apps/ui-tests/test-results apps/ui-tests/playwright-report apps/ui-tests/reports",
     "test:api": "pnpm clean:api && nx run api-tests:test",
+    "test:db": "pnpm clean:db && nx run db-tests:test",
     "typecheck:api": "nx run api-tests:typecheck",
+    "typecheck:db": "nx run db-tests:typecheck",
     "test:ui": "pnpm clean:ui && nx run ui-tests:test",
     "typecheck:ui": "nx run ui-tests:typecheck",
     "report:api": "pnpm exec playwright show-report apps/api-tests/playwright-report",
     "report:ui": "pnpm exec playwright show-report apps/ui-tests/playwright-report",
-    "git:push": "node scripts/git-push.mjs"
+    "git:push": "node scripts/git-push.mjs",
+    "test:auth": "nx run ui-tests:test --args='--project=CHROME'",
+    "diagnose:api": "pnpm exec playwright test --list"
   },
   "private": true,
   "devDependencies": {
@@ -20,6 +25,7 @@
     "@nx/workspace": "24.0.4",
     "@playwright/test": "^1.65.0",
     "@types/node": "^20.19.43",
+    "@types/pg": "^8.23.1",
     "dotenv": "^18.0.9",
     "nx": "24.0.4",
     "playwright-bdd": "^9.2.1",
@@ -30,5 +36,8 @@
   "packageManager": "pnpm@10.33.0",
   "engines": {
     "node": ">=20.20.2 <21"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
   }
 }

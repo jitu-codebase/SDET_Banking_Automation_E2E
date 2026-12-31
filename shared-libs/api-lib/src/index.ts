@@ -152,3 +152,11 @@ export {
   type deleteCustomerRecordResponseError,
 } from "./lib/schemas/delete-customers-records.schema";
 export { DeleteCustomerRecordService } from "./lib/services/delete-customers-records.service";
+
+export { onboardCustomer } from "./lib/workflows/customer-onboarding.workflow";
+
+export type {
+  CustomerOnboardingInput,
+  CustomerOnboardingServices,
+  CustomerOnboardingResult,
+} from "./lib/workflows/customer-onboarding.workflow";

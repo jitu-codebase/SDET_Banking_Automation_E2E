@@ -19,7 +19,7 @@ export class PersonalDetailPage extends BasePage {
     return this.page.getByRole("textbox", { name: "Residential Address" });
   }
   get nextButton(): Locator {
-    return this.page.getByRole("button", { name: "Next: Contact Details →" });
+    return this.page.getByRole("button", { name: "Next: Contact Details" });
   }
 
   async enterPersonalDetails(

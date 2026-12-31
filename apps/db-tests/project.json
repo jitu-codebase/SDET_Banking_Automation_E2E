@@ -1,0 +1,23 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "db-tests",
+  "projectType": "application",
+  "sourceRoot": "apps/db-tests/src",
+  "tags": ["scope:db", "type:application"],
+  "targets": {
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm exec bddgen && node ../../scripts/run-playwright.mjs",
+        "cwd": "apps/db-tests"
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsc --noEmit",
+        "cwd": "apps/db-tests"
+      }
+    }
+  }
+}

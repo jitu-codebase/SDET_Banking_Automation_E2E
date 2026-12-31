@@ -27,6 +27,15 @@ const logPayload = (label: string, payload: unknown): void => {
   logger.logPayload(label, maskSensitiveData(payload), "API");
 };
 
+const getRequestId = (response: APIResponse): string | undefined => {
+  const headers = response.headers();
+  return (
+    headers["x-request-id"] ??
+    headers["x-correlation-id"] ??
+    headers["x-vercel-id"]
+  );
+};
+
 // Playwright multipart file payload shape
 type MultipartFilePayload = {
   name?: unknown;
@@ -114,16 +123,19 @@ export class ApiOperationExecutor {
 
     // Multipart requests are not supported for GET
     if (method === "GET" && bodyType === "multipart") {
-      throw new Error("GET requests cannot use multipart request bodies.");
+      const message = "GET requests cannot use multipart request bodies.";
+      logger.error(`${method} ${endpoint}: ${message}`, "API");
+      throw new Error(message);
     }
 
     // 1. Validate request before sending
     const validatedRequest = requestSchema.safeParse(payload);
 
     if (!validatedRequest.success) {
-      throw new Error(
-        `Request validation failed: ${validatedRequest.error.message}`,
-      );
+      const message =
+        `Request validation failed: ${validatedRequest.error.message}`;
+      logger.error(`${method} ${endpoint}: ${message}`, "API");
+      throw new Error(message);
     }
 
     logger.section("API REQUEST", "API");
@@ -171,7 +183,8 @@ export class ApiOperationExecutor {
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       logger.error(
-        `${method} ${endpoint} failed before response after ${Date.now() - requestStartedAt}ms: ${message}`,
+        `${method} ${endpoint} failed before response after ` +
+          `${Date.now() - requestStartedAt}ms: ${message}`,
         "API",
       );
       throw error;
@@ -182,28 +195,39 @@ export class ApiOperationExecutor {
 
     try {
       responseBody = await response.json();
-    } catch {
+    } catch (error) {
+      const requestId = getRequestId(response);
+      const requestIdMessage = requestId ? ` | Request ID: ${requestId}` : "";
+      const durationMs = Date.now() - requestStartedAt;
+      const contentType = response.headers()["content-type"] ?? "unknown";
       logger.error(
-        `Unable to parse JSON response. HTTP status: ${response.status()}`,
+        `Unable to parse JSON response from ${method} ${endpoint}. ` +
+          `HTTP status: ${response.status()}, duration: ${durationMs}ms, ` +
+          `content-type: ${contentType}${requestIdMessage}`,
         "API",
       );
 
       throw new Error(
-        `Unable to parse JSON response. HTTP status: ${response.status()}`,
+        `Unable to parse JSON response. HTTP status: ${response.status()}.`,
+        { cause: error },
       );
     }
 
     logger.section("API RESPONSE", "API");
     logger.info(`HTTP Status: ${response.status()}`, "API");
     logger.info(`Duration: ${Date.now() - requestStartedAt}ms`, "API");
-    const responseHeaders = response.headers();
-    const requestId =
-      responseHeaders["x-request-id"] ??
-      responseHeaders["x-correlation-id"] ??
-      responseHeaders["x-vercel-id"];
+    const requestId = getRequestId(response);
     if (requestId) logger.info(`Request ID: ${requestId}`, "API");
     logPayload("Response Body", responseBody);
     logger.info("=".repeat(40), "API");
+
+    if (!response.ok()) {
+      logger.error(
+        `HTTP ${response.status()} from ${method} ${endpoint}` +
+          `${requestId ? ` | Request ID: ${requestId}` : ""}`,
+        "API",
+      );
+    }
 
     // 6. Select schema based on HTTP status
     const selectedSchema = response.ok() ? successSchema : errorSchema;
@@ -212,9 +236,11 @@ export class ApiOperationExecutor {
     const validatedResponse = selectedSchema.safeParse(responseBody);
 
     if (!validatedResponse.success) {
-      throw new Error(
-        `Response validation failed. HTTP status: ${response.status()}. ${validatedResponse.error.message}`,
-      );
+      const message =
+        `Response validation failed. HTTP status: ${response.status()}. ` +
+        validatedResponse.error.message;
+      logger.error(`${method} ${endpoint}: ${message}`, "API");
+      throw new Error(message);
     }
 
     // 8. Return validated result

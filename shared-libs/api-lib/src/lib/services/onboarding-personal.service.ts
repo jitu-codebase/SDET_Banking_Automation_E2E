@@ -13,7 +13,7 @@ export class OnboardingPersonalService {
 
   async savePersonalDetails(
     payload: OnboardingPersonalRequest,
-    accessToken: string,
+    accessToken?: string,
   ) {
     const result = await this.apiExecutor.execute({
       method: "POST",
@@ -22,11 +22,15 @@ export class OnboardingPersonalService {
       requestSchema: onboardingPersonalRequestSchema,
       successSchema: onboardingPersonalResponseSchema,
       errorSchema: onboardingPersonalErrorSchema,
-      requestOptions: {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-      },
+      ...(accessToken
+        ? {
+            requestOptions: {
+              headers: {
+                Authorization: `Bearer ${accessToken}`,
+              },
+            },
+          }
+        : {}),
     });
 
     if (!result.ok) {

@@ -13,7 +13,7 @@ export class ContactDetailPage extends BasePage {
     return this.page.getByRole("textbox", { name: "Mobile Number" });
   }
   get nextButton(): Locator {
-    return this.page.getByRole("button", { name: "Next: Account Setup →" });
+    return this.page.getByRole("button", { name: "Next: Account Setup" });
   }
 
   async enterContactDetails(emailId: string, mob: string): Promise<void> {

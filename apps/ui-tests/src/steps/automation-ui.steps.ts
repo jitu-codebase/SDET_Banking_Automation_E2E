@@ -28,8 +28,11 @@ When(
 
 Then("I land on {string} page", async ({ page }, page_name: string) => {
   const baseURL = config.BASE_URL;
-  const expected_Page_URL = `${baseURL}${page_name.toLowerCase()}`;
-  await expect(page).toHaveURL(expected_Page_URL);
+  const expectedURL = new URL(
+    `/${page_name.toLowerCase()}`,
+    config.BASE_URL,
+  ).toString();
+  await expect(page).toHaveURL(expectedURL);
 });
 
 Then(
@@ -94,11 +97,21 @@ Then("I validate pop up window", async ({ automationPracticePage }) => {
   await automationPracticePage.handlePopUpWindow();
 });
 
+// Then(
+//   "I fill form in new tab and then in parent tab",
+//   async ({ automationPracticePage, testDataContext }) => {
+//     await automationPracticePage.fillFormInNewTab(
+//       testDataContext.get<string>("emailId"),
+//       config.DEMO_PASSWORD,
+//     );
+//   },
+// );
+
 Then(
   "I fill form in new tab and then in parent tab",
-  async ({ automationPracticePage, testDataContext }) => {
+  async ({ automationPracticePage }) => {
     await automationPracticePage.fillFormInNewTab(
-      testDataContext.get<string>("emailId"),
+      config.DEMO_EMAIL,
       config.DEMO_PASSWORD,
     );
   },

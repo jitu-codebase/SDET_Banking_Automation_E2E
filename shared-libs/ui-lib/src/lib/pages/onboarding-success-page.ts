@@ -14,7 +14,7 @@ export class OnboardingSuccessPage extends BasePage {
   }
   get successMessage(): Locator {
     return this.page.getByRole("heading", {
-      name: "Account Created!",
+      name: "Account Created",
       level: 1,
     });
   }
@@ -22,7 +22,7 @@ export class OnboardingSuccessPage extends BasePage {
     return this.page.locator("#ifsc-code");
   }
   get goToLoginTextLink(): Locator {
-    return this.page.getByRole("link", { name: "Go to Login →" });
+    return this.page.getByRole("link", { name: "Go to Login" });
   }
   get backToHomeTextLink(): Locator {
     return this.page.getByRole("link", { name: "Back to Home" });

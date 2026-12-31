@@ -15,6 +15,16 @@ on:
           - qa
           - stage
           - uat
+      test_suite:
+        description: "Select which test suite to execute"
+        required: true
+        type: choice
+        default: all
+        options:
+          - api
+          - ui
+          - database
+          - all
   schedule:
     - cron: "30 20 * * *"
 
@@ -28,6 +38,7 @@ jobs:
 
   api-tests:
     name: API Automation Tests
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.test_suite == 'api' || inputs.test_suite == 'all' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -38,9 +49,7 @@ jobs:
       CI: true
       HEADLESS: true
       LOG_LEVEL: INFO
-
       TEST_ENV: ${{ github.event_name == 'workflow_dispatch' && inputs.target_environment || 'qa' }}
-
       BASE_URL: ${{ vars.BASE_URL }}
       DEMO_EMAIL: ${{ secrets.DEMO_EMAIL }}
       DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
@@ -87,6 +96,7 @@ jobs:
 
   ui-tests:
     name: UI Automation Tests
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.test_suite == 'ui' || inputs.test_suite == 'all' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -97,9 +107,7 @@ jobs:
       CI: true
       HEADLESS: true
       LOG_LEVEL: INFO
-
       TEST_ENV: ${{ github.event_name == 'workflow_dispatch' && inputs.target_environment || 'qa' }}
-
       BASE_URL: ${{ vars.BASE_URL }}
       DEMO_EMAIL: ${{ secrets.DEMO_EMAIL }}
       DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
@@ -140,5 +148,64 @@ jobs:
             apps/ui-tests/playwright-report/
             apps/ui-tests/reports/
             apps/ui-tests/test-results/
+          if-no-files-found: warn
+          retention-days: 14
+
+  # ==========================================
+  # DATABASE AUTOMATION TESTS
+  # ==========================================
+
+  database-tests:
+    name: Database Automation Tests
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.test_suite == 'database' || inputs.test_suite == 'all' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    environment:
+      name: ${{ github.event_name == 'workflow_dispatch' && inputs.target_environment || 'qa' }}
+
+    env:
+      CI: true
+      HEADLESS: true
+      LOG_LEVEL: INFO
+      TEST_ENV: ${{ github.event_name == 'workflow_dispatch' && inputs.target_environment || 'qa' }}
+      BASE_URL: ${{ vars.BASE_URL }}
+      DEMO_EMAIL: ${{ secrets.DEMO_EMAIL }}
+      DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20.20.2
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Database Typecheck
+        run: pnpm typecheck:db
+
+      - name: Run Database Tests
+        run: pnpm test:db
+
+      - name: Upload Database Test Reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: database-test-reports
+          path: |
+            apps/db-tests/playwright-report/
+            apps/db-tests/reports/
+            apps/db-tests/test-results/
           if-no-files-found: warn
           retention-days: 14
