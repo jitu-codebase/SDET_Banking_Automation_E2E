@@ -11,6 +11,7 @@ const testDir = defineBddConfig({
   disableWarnings: { importTestFrom: true },
 });
 
+const requiresLogin = /(?:^|\s)@automationLab(?=\s|$)/;
 const configuredWorkers = process.env.WORKERS;
 
 const workers = configuredWorkers
@@ -82,6 +83,7 @@ export default defineConfig({
     {
       name: "CHROME_UI",
       testDir,
+      grepInvert: requiresLogin,
       use: {
         ...devices["Desktop Chrome"],
       },
@@ -104,6 +106,7 @@ export default defineConfig({
     {
       name: "CHROME",
       testDir,
+      grep: requiresLogin,
       dependencies: ["setup"],
       use: {
         ...devices["Desktop Chrome"],
