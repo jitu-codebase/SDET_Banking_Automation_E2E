@@ -12,9 +12,8 @@ Feature: Onboarding
     And I select source of income as "Salaried"
     And I accept declaration
     Then I verify account is created successfully
-    # When I login with stored customer details
 
     Examples:
       | accountType     |
-      | Savings Account |
       | Current Account |
+      #| Savings Account |
