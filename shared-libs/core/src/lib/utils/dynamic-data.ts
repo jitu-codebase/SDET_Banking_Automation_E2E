@@ -15,14 +15,20 @@ export class DynamicDataHelper {
   }
 
   static generateRandomDOB(): string {
-    return faker.date
+    const dob = faker.date
       .birthdate({
-        mode: "year",
+        mode: "age",
         min: 18,
         max: 80,
       })
       .toISOString()
       .split("T")[0];
+
+    if (!/^(19|20)\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(dob)) {
+      throw new Error(`Invalid generated DOB format: "${dob}"`);
+    }
+
+    return dob;
   }
 
   static generateRandomAddress(): string {

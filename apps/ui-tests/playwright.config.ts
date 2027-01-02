@@ -11,6 +11,7 @@ const testDir = defineBddConfig({
   disableWarnings: { importTestFrom: true },
 });
 
+const requiresLogin = /(?:^|\s)@automationLab(?=\s|$)/;
 const configuredWorkers = process.env.WORKERS;
 
 const workers = configuredWorkers
@@ -60,12 +61,17 @@ export default defineConfig({
       },
     ],
   ],
-  
+
   use: {
     baseURL: config.BASE_URL,
     headless: process.env.HEADLESS !== "false",
     screenshot: "only-on-failure",
-    video: "retain-on-failure",
+    viewport: { width: 1920, height: 1080 },
+    video: {
+      mode: "retain-on-failure",
+      size: { width: 1920, height: 1080 },
+      fps: 60,
+    },
     trace: "on-first-retry",
     navigationTimeout: 30_000,
     actionTimeout: 20_000,
@@ -82,17 +88,11 @@ export default defineConfig({
     {
       name: "CHROME_UI",
       testDir,
+      grepInvert: requiresLogin,
       use: {
         ...devices["Desktop Chrome"],
       },
     },
-    // {
-    //   name: "FIREFOX",
-    //   testDir,
-    //   use: {
-    //     ...devices["Desktop Firefox"],
-    //   },
-    // },
     {
       name: "setup",
       testDir: "./src/auth",
@@ -104,6 +104,7 @@ export default defineConfig({
     {
       name: "CHROME",
       testDir,
+      grep: requiresLogin,
       dependencies: ["setup"],
       use: {
         ...devices["Desktop Chrome"],
